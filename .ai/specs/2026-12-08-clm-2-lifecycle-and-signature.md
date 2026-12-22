@@ -1,7 +1,7 @@
 # CLM 2: Lifecycle and Signature
 
 > **Status:** Draft. Phase 2 of [`2026-12-08-clm-0-contract-repository-roadmap.md`](2026-12-08-clm-0-contract-repository-roadmap.md) (spec 0), which owns the boundary, ports, ADRs and frozen identifiers. Documents and versions belong to phase 1.
-> **Package:** `@open-mercato/clm` · module id `clm`
+> **Package:** the CLM package (external, spec 0 D9) · module id `clm`
 > **Depends on:** [`2026-12-08-clm-1-contract-repository.md`](2026-12-08-clm-1-contract-repository.md) (spec 1), including its "Contract for the phase 2 backfill".
 > **Ports:** uses P1 (signed copies); delivers P3 (signature) with the built-in adapter `manual`.
 > **Next:** phase 3, amendments and corrections (spec 0, Phasing).
@@ -20,7 +20,7 @@
 
 ## Overview
 
-Phase 2 turns the phase 1 repository into a lifecycle. Sales employees (`clm.view`, `clm.manage`) move records through review and send them for signature, but do not record a signature or change signed terms; an administrator grants `clm.sign` to the people who sign, and administrators (`clm.*`) do everything and keep delete. Users with both contract and profile view see states on the profile’s Contracts and Archived Contracts tabs. A daily scheduler job moves signed records between `awaiting_effective_date`, `active` and `expired`. Phase 1 records arrive as flagged drafts that a person confirms. Everything stays inside `@open-mercato/clm`; the signature port P3 lets envelope providers plug in later through the same signing command.
+Phase 2 turns the phase 1 repository into a lifecycle. Sales employees (`clm.view`, `clm.manage`) move records through review and send them for signature, but do not record a signature or change signed terms; an administrator grants `clm.sign` to the people who sign, and administrators (`clm.*`) do everything and keep delete. Users with both contract and profile view see states on the profile’s Contracts and Archived Contracts tabs. A daily scheduler job moves signed records between `awaiting_effective_date`, `active` and `expired`. Phase 1 records arrive as flagged drafts that a person confirms. Everything stays inside the CLM package; the signature port P3 lets envelope providers plug in later through the same signing command.
 
 ## Resolved assumptions
 
@@ -120,7 +120,7 @@ Takeaway: dates move a signed record between `awaiting_effective_date`, `active`
 
 ```mermaid
 flowchart LR
-  subgraph clm["@open-mercato/clm"]
+  subgraph clm["CLM package"]
     R["transition, sign routes"] --> CMD["clm.record.transition<br/>clm.record.sign<br/>clm.record.apply_date_state"]
     CMD --> PF["lib/process-flow.ts"]
     P3["P3 registry, provider: manual"] --> SVC["clmSignatureService"] --> CMD
@@ -242,7 +242,7 @@ Each step leaves the app working with its tests passing; each PR reports the SQL
 6. Date job and registration, `stateSyncPending`. Test: worker unit tests with an injected clock (each due case, an archived due record moved too, a record closed, cancelled or deleted between selection and apply left untouched, idempotency, a failing record does not stop the batch, `auth: null` entry, schedule id through `z.uuid()`); TC-CLM-015.
 7. Workspace, dialogs, list and profile contracts panel extensions, i18n. Test: TC-CLM-018.
 
-### Integration tests (Playwright, `packages/clm/src/modules/clm/__integration__/`)
+### Integration tests (Playwright, `src/modules/clm/__integration__/` of the CLM repository, run against a host Open Mercato app with the package installed)
 
 Self-contained as in spec 1. Phase 2 owns TC-CLM-012 to TC-CLM-018. No API creates a record with `legacy_unreviewed = true`, and the backfill itself is covered by the migration unit test (step 1). A Playwright test that needs a flagged record creates the record through the API and sets the flag through a test-only DB setup helper declared in that test file (scoped by the record's id, tenant and organization), and removes the record in teardown.
 
@@ -332,3 +332,6 @@ Verdict: ready for implementation after spec 1.
 ### 2026-12-14
 
 - Adopted CLM profiles and the send-time identity freeze (C10–C11). Moved state groups to linked contracts on the profile. Extended bulk handover guards and moved phase 2 tests to TC-CLM-012 through TC-CLM-018.
+
+### 2026-12-22
+- External package (spec 0 D9): package wording and the integration test location follow the CLM repository and a host app.

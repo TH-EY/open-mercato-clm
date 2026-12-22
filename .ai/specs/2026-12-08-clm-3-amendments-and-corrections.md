@@ -1,7 +1,7 @@
 # CLM 3: Amendments and Corrections
 
 > **Status:** Draft. Phase 3 of [`2026-12-08-clm-0-contract-repository-roadmap.md`](2026-12-08-clm-0-contract-repository-roadmap.md) (spec 0), which owns the boundary, ports, ADRs and frozen identifiers.
-> **Package:** `@open-mercato/clm` · module id `clm`
+> **Package:** the CLM package (external, spec 0 D9) · module id `clm`
 > **Depends on:** [`2026-12-08-clm-1-contract-repository.md`](2026-12-08-clm-1-contract-repository.md) (spec 1) and [`2026-12-08-clm-2-lifecycle-and-signature.md`](2026-12-08-clm-2-lifecycle-and-signature.md) (spec 2).
 > **Ports:** uses P1 (amendment documents, corrected versions) and P3 (amendment signature). No new port.
 > **Next:** phase 4, import and search (spec 0, Phasing).
@@ -20,7 +20,7 @@
 
 ## Overview
 
-Phase 3 makes signed contracts change only with evidence. Sales employees (`clm.manage`) start and negotiate amendments on a signed main record and confirm an extension; users holding `clm.sign` (by default only administrators, spec 2) sign them; the date job applies each signed amendment to its parent on its Effective Date. Administrators hold `clm.correct` (through `clm.*`) and fix recording errors with a reasoned Data Correction, replace a wrongly recorded signed file, and void an applied amendment entered against the wrong contract. Anyone with `clm.manage` can copy a main record into a new draft. Everything stays inside `@open-mercato/clm` and reuses the phase 1 documents, the phase 2 lifecycle, package, signature service and date job; archived records follow spec 2 C17.
+Phase 3 makes signed contracts change only with evidence. Sales employees (`clm.manage`) start and negotiate amendments on a signed main record and confirm an extension; users holding `clm.sign` (by default only administrators, spec 2) sign them; the date job applies each signed amendment to its parent on its Effective Date. Administrators hold `clm.correct` (through `clm.*`) and fix recording errors with a reasoned Data Correction, replace a wrongly recorded signed file, and void an applied amendment entered against the wrong contract. Anyone with `clm.manage` can copy a main record into a new draft. Everything stays inside the CLM package and reuses the phase 1 documents, the phase 2 lifecycle, package, signature service and date job; archived records follow spec 2 C17.
 
 ## Resolved assumptions
 
@@ -106,7 +106,7 @@ Main records gain `terminated`: `awaiting_effective_date` and `active` → `term
 
 ## Architecture
 
-All code stays inside `@open-mercato/clm`. Every write locks the rows it changes (`FOR UPDATE`, parent before amendment) before checking `updatedAt` (spec 2, Commands). New commands: `clm.record.amendment_create`, `clm.record.amendment_confirm_extension`, `clm.record.amendment_apply` (system), `clm.record.amendment_void`, `clm.record.correct`, `clm.record.copy`, `clm.document.correct_version`. Extended: `clm.record.update` (G8 locks, propagation to `draft` and `in_review` amendments, `termsFrozen` while one is `in_signature`), `clm.record.transition` (hands `confirm_extension` over, recomputes `in_amendment` on `cancel`), `clm.record.sign` (amendments apply inside the sign transaction; undo snapshot per G14), `clm.record.delete` (G12 refusals; deletes a parent's non-applied amendments with it and restores exactly those on undo; recomputes `in_amendment` when an amendment is deleted), `clm.record.apply_date_state` (termination branch), the document write rules (G8, G11, extensions without package). `lib/process-flow.ts` also exports the open-amendment predicates, the G8 lock function and the G16 archive predicate (record or parent archived).
+All code stays inside the CLM package. Every write locks the rows it changes (`FOR UPDATE`, parent before amendment) before checking `updatedAt` (spec 2, Commands). New commands: `clm.record.amendment_create`, `clm.record.amendment_confirm_extension`, `clm.record.amendment_apply` (system), `clm.record.amendment_void`, `clm.record.correct`, `clm.record.copy`, `clm.document.correct_version`. Extended: `clm.record.update` (G8 locks, propagation to `draft` and `in_review` amendments, `termsFrozen` while one is `in_signature`), `clm.record.transition` (hands `confirm_extension` over, recomputes `in_amendment` on `cancel`), `clm.record.sign` (amendments apply inside the sign transaction; undo snapshot per G14), `clm.record.delete` (G12 refusals; deletes a parent's non-applied amendments with it and restores exactly those on undo; recomputes `in_amendment` when an amendment is deleted), `clm.record.apply_date_state` (termination branch), the document write rules (G8, G11, extensions without package). `lib/process-flow.ts` also exports the open-amendment predicates, the G8 lock function and the G16 archive predicate (record or parent archived).
 
 **Date job** (spec 2 worker, same schedule, queue and per-organization scope): first live waiting amendments with an Effective Date on or before today, archived or not, ordered by Effective Date ascending and, on the same date, terminations before changes and extensions (G7), so a retry after a failure or an outage keeps the contractual order; each through `clm.record.amendment_apply`, which re-checks under the row locks (G6), so an amendment cancelled, deleted or already applied after selection, or a parent closed or deleted meanwhile, is never applied by mistake; then main records through `apply_date_state`, whose selection adds `awaiting_effective_date`, `active` and `expired` with `termination_date <= today`. An extension applied on the parent's expiry day therefore keeps it `active`. The main-record pass, the save re-evaluation in `clm.record.update` and `stateSyncPending` are restricted to `relation_type = 'main'`, so a waiting amendment is never moved by `deriveDateState`. A failure on one amendment is reported and does not stop the batch. Idempotent.
 
@@ -198,7 +198,7 @@ Each step leaves the app working with its tests passing; each PR reports the SQL
 11. Copy Record. Test: TC-CLM-028.
 12. Workspace, tabs, dialogs, list and profile contracts panel, i18n. Test: TC-CLM-029, TC-CLM-030.
 
-### Integration tests (Playwright, `packages/clm/src/modules/clm/__integration__/`)
+### Integration tests (Playwright, `src/modules/clm/__integration__/` of the CLM repository, run against a host Open Mercato app with the package installed)
 
 Self-contained as in spec 1: each test creates its types, legal entities, CLM profiles, users and records through the API (signed fixtures are signed through the sign route, past dates give `expired` or immediate apply) and removes them in `finally`. No test-only DB helper is needed: every state used here is reachable through the API; date-driven apply in the future is covered by the step 8 unit tests. Phase 3 owns TC-CLM-019 to TC-CLM-030.
 
@@ -294,3 +294,6 @@ Verdict: ready for implementation after spec 2.
   - G14: cancel, system cancellation and delete move the parent's lock. Undo of cancel and delete checks the parent is live and unchanged, delete undo refuses an orphan amendment, and every undo that would revive an amendment with outdated parties is refused. Delete moves the record's own lock.
   - Implementation step 3 updates TC-CLM-015 and TC-CLM-016 to the G8 locks and Data Correction.
   - Changelog put in date order.
+
+### 2026-12-22
+- External package (spec 0 D9): package wording and the integration test location follow the CLM repository and a host app.

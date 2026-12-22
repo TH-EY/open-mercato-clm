@@ -351,6 +351,8 @@ Phase 3 jsdom checks also covered copying with and without profile access, inher
 node --test .ai/prototypes/clm-contract-repository/regression-check.cjs
 ```
 
+Needs `yarn install` first (the root `node_modules` provides `jsdom`). It is a manual check: the root Jest config only matches `__tests__/**/*.test.(ts|tsx)`, so neither `yarn test` nor CI runs it. Run it after every change to `app.js`, `index.html` or this README's flows.
+
 Result on 2026-12-14 (Node 24.15): 10 tests, 10 passed, about 30 s. The same file against the `app.js` of commit `6d1fa3596c` fails 9 of 10 (the positive signature-undo control passes), so the checks catch each fixed regression.
 
 Result on 2026-12-15 after the phase 4 review fixes: 20 tests, 20 passed, about 110 s. The three earlier phase 4 tests and seven new ones are listed at the end of the table.

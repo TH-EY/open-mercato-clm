@@ -12,7 +12,7 @@ Companies keep signed contracts scattered across mailboxes, shared drives, Share
 
 ## Agreed direction
 
-Build a Contract Lifecycle Management (CLM) module in the main `open-mercato` repository, MIT licensed, as a new module of its own. Do not extend or fork the existing `documents` module. The module is the workspace package `@open-mercato/clm` (module id `clm`): a small core with four ports (document store, counterparty directory, signature, text extraction), each with one built-in adapter on what Open Mercato already has. This brief covers slice 1 only: a contract repository with a local counterparty directory, delivered as phases 1 to 4 of [`2026-12-08-clm-0-contract-repository-roadmap.md`](../2026-12-08-clm-0-contract-repository-roadmap.md).
+Build a Contract Lifecycle Management (CLM) module as an external module in its own repository (`TH-EY/open-mercato-clm`), MIT licensed, published to npm and installed into an Open Mercato app. Do not extend or fork the existing `documents` module. The module id is `clm` (the npm name is open, roadmap spec Q-1): a small core with four ports (document store, counterparty directory, signature, text extraction), each with one built-in adapter on what Open Mercato already has. This brief covers slice 1 only: a contract repository with a local counterparty directory, delivered as phases 1 to 4 of [`2026-12-08-clm-0-contract-repository-roadmap.md`](../2026-12-08-clm-0-contract-repository-roadmap.md).
 
 Slice 1 delivers:
 
@@ -42,7 +42,7 @@ Rejected: extending the `documents` module (another team's module whose stated n
 |----------|--------------------------------|
 | Why build it | A contract module in Open Mercato; all contracts in one place in CLM instead of mail and shared drives; a base for extensions and custom contract workflows. Open Mercato targets enterprise, where contract negotiation can run for years. |
 | Which contracts first | Sales contracts. Purchase contracts and a procurement role come in a later slice. |
-| Where it lives | Main `open-mercato` repository, MIT, as its own module: workspace package `@open-mercato/clm`, module id `clm`, following the `documents` workspace-package precedent (roadmap spec). It has its own "Contracts" sidebar group and settings section, not under Customers. |
+| Where it lives | External package in its own repository (`TH-EY/open-mercato-clm`), MIT, maintained by THEY.dev, installed from npm with `yarn mercato module add` (roadmap spec D9); module id `clm`. It may rely only on public Open Mercato contracts, which the roadmap spec lists as open questions (Q-2). It has its own "Contracts" sidebar group and settings section, not under Customers. |
 | Who may do what | The platform's RBAC. CLM ships features and seeds Admin and Employee; customers add roles, tick features per role and limit roles to organizations. `clm.sign` and `clm.correct` go to Admin by default. Record-level teams stay a later slice. |
 | Global search | Not in slice 1. Contract search runs on the list only and no global result, label or excerpt is published (post-MVP). |
 | Does the counterparty log in | Not in the MVP. The employee sends the draft manually; signing later goes through DocuSign notifications. Portal access is out of scope. |

@@ -1,7 +1,7 @@
 # CLM: Roadmap & Boundaries (spec 0)
 
 > **Status:** Draft, proposed. Each phase spec follows in its own PR once this spec is accepted.
-> **Package:** `@open-mercato/clm` (new workspace package, MIT) · module id `clm`
+> **Package:** the CLM package (external, MIT, installed from npm; name and scope open, Q-1) · module id `clm` · repository `TH-EY/open-mercato-clm`
 > **Brief:** [`briefs/2026-12-08-clm-contract-repository.md`](briefs/2026-12-08-clm-contract-repository.md). The brief's slice 1 is delivered as phases 1 to 4 below; its later slices map to Spec Breakdown rows 5, 6 and 8 to 11.
 > **Precedent:** [`2026-10-03-tax-providers-roadmap.md`](2026-10-03-tax-providers-roadmap.md) (an umbrella spec with ADRs, a provider registry and child specs).
 
@@ -17,7 +17,7 @@
 
 ## Overview
 
-`clm` is a new, opt-in workspace package. This umbrella spec ships no code: it binds four phase specs (records and documents, lifecycle and signature, amendments and corrections, import and search) and the later specs listed in the Spec Breakdown to one boundary, one set of ports and one set of frozen identifiers, so each phase can be reviewed and merged on its own.
+`clm` is a new, opt-in module delivered as an external package: its own repository, MIT, published to npm and installed into an Open Mercato app (D9). It relies only on public Open Mercato contracts (Q-2). This umbrella spec ships no code: it binds four phase specs (records and documents, lifecycle and signature, amendments and corrections, import and search) and the later specs listed in the Spec Breakdown to one boundary, one set of ports and one set of frozen identifiers, so each phase can be reviewed and merged on its own.
 
 ## Resolved decisions
 
@@ -25,12 +25,24 @@
 |---|----------|----------|-----------|
 | D1 | Who owns the migrations? | Each phase adds only its own tables and columns, additively (ADR-7). | Each phase spec is reviewable without the rest of the series. |
 | D2 | Where do amendments and Data Corrections land? | Phase 3. ADR-5 fixes the direction: an amendment is a linked record, never an in-place edit of signed terms. | They need the lifecycle and signature of phase 2; the direction is fixed here, so the data model leaves the door open. |
-| D3 | Where is the open-source line? | Phases 0 to 4, the four ports and the built-in adapters are MIT in this repository. External adapters (DocuSign, Google Drive, SharePoint, other CRMs) are separate provider packages, licence decided per package. The side of the later product specs (templates and editor, approvals, procurement, renewals and obligations, Contract Request) is decided in each one's brief. | Nothing is closed before the product exists. |
+| D3 | Where is the open-source line? | Phases 0 to 4, the four ports and the built-in adapters are MIT in the CLM repository (D9). External adapters (DocuSign, Google Drive, SharePoint, other CRMs) are separate provider packages, licence decided per package. The side of the later product specs (templates and editor, approvals, procurement, renewals and obligations, Contract Request) is decided in each one's brief. | Nothing is closed before the product exists. |
 | D4 | Which module is the first document store? | The private `attachments` partition with a `clm` access resolver, as `documents` does. `documents` stays untouched. | Matches the brief's non-goals and how `documents` itself stores files. |
 | D5 | Where do users see contracts for an organization? | On its Counterparty Profile in CLM, and through the Counterparty filter of the Contracts list. | The same organization can be a supplier, customer or partner. No CRM dependency or widget. |
 | D6 | Where does CLM sit in the backend? | Its own sidebar group "Contracts", first by default (an app-level `groupOrder` override, not a change to `auth`), and its own settings section. Not under Customers. | The Contracts table is the main CLM table; CRM deals, companies and people play no part in it. |
 | D7 | Who defines roles and their reach? | The platform. CLM ships features and seeds Admin and Employee; customers create further roles, tick CLM features per role, limit each role to organizations, and add users (`RoleAcl`, `UserAcl`). | The platform's RBAC already answers "what may this role do, and for which organizations"; a second role system would diverge from it. Record-level teams stay a later spec (row 8). |
 | D8 | How does CLM relate to CRM records? | A Counterparty Profile may link to one existing `customers` company, person and deal, all optional. Contracts never link to CRM records; they reference the profile only. Links are ids, `customers` stays optional and unchanged (no widget, tab or write there). | A deal can exist before a supplier is chosen and a person may not sign, so CRM records cannot stand for the contracting organization; the profile maps them in one place. |
+| D9 | Where does the module live and how is it installed? | An external package in its own repository (`TH-EY/open-mercato-clm`), MIT, maintained by THEY.dev and published to npm. An app installs it with `yarn mercato module add <package> --allow-third-party` (or `npx create-mercato-module install`), then `yarn generate`, `yarn db:migrate` and a restart; installing is the opt-in, so there is no `OM_ENABLE_CLM` flag. A fresh app refuses third-party npm versions younger than 5 days (`npmMinimalAgeGate`), so a new release is installed from GitHub until then. Listing in the module catalog is a separate step (Q-1). Migrations, ACL and seeds ship in the package and run in the host app. | Keeps release timing, licence and support with the team that owns the module, and keeps `packages/` of Open Mercato free of a module of this size. The cost is that CLM may rely only on public contracts (`BACKWARD_COMPATIBILITY.md`), so each core surface it needs is checked in Q-2. |
+
+## Open questions
+
+Raised by D9 and not answered. Nothing below is assumed in the phase specs; each blocks the work named in the last column.
+
+| # | Question | Owner | Blocks |
+|---|----------|-------|--------|
+| Q-1 | Under which npm name and scope is the package published (our own, or `@open-mercato/*`), and can it be listed in the module catalog as Community? | THEY.dev with Open Mercato maintainers | First publish; the install command in the README |
+| Q-2 | Which core surfaces may an external module treat as stable? CLM needs: the `attachments` access resolver, `protectedAttachmentTargets` and partition seeding (spec 1, P1), the partition `indexDocumentSections` setting (spec 4, E18), the shared search token lookup (specs 1 and 4), the `currencies` dictionary, the `nav.groupOrder` override, and upgrade actions (spec 4, E4). Each one that is not a documented contract needs a core PR before the phase that uses it. | Open Mercato maintainers | Phase 1 PR A (attachments, search, currencies, nav); phase 4 (partition guard, upgrade action) |
+| Q-3 | How does a third-party module declare the Open Mercato versions it supports, and how does a breaking core change reach its authors (deprecation window, upgrade notes)? | Open Mercato maintainers | The compatibility table in the package README; the release process |
+| Q-4 | Do these specs, the brief and the prototype stay in this repository only, or are they also offered upstream in `open-mercato/open-mercato` as a community proposal? | THEY.dev | Where later spec PRs open |
 
 ## Problem Statement
 
@@ -43,12 +55,12 @@
 
 ## Proposed Solution
 
-A core module with ports, delivered in phases.
+An external module with a small core and ports, delivered in phases (D9).
 
 - **Core (`clm`).** Contract Record, Contract Record Type, our legal entities, owner and handover, Contract State lifecycle, history with configuration version, amendments and corrections. Every write is a command with an audit entry.
-- **Ports.** Four TypeScript contracts in `packages/clm/src/modules/clm/lib/ports/`, each with a `globalThis`-backed registry, following the catalog pricing resolver registry (`packages/core/src/modules/catalog/lib/pricing.ts`), ADR-12 of the tax roadmap, and the lesson `.ai/lessons/global-registries-in-publishable-packages-must-use.md`.
+- **Ports.** Four TypeScript contracts in `src/modules/clm/lib/ports/` of the CLM repository (the layout `create-mercato-module` scaffolds), each with a `globalThis`-backed registry, following the catalog pricing resolver registry (`packages/core/src/modules/catalog/lib/pricing.ts`), ADR-12 of the tax roadmap, and the lesson `.ai/lessons/global-registries-in-publishable-packages-must-use.md`.
 - **Built-in adapters.** One per port, in the same package, registered at module load.
-- **Provider packages (later).** `packages/clm-<provider>` registering adapters into the same registries.
+- **Provider packages (later).** Separate packages `clm-<provider>` (own npm package, in this repository or their own) registering adapters into the same registries.
 
 ### Alternatives considered
 
@@ -79,7 +91,7 @@ A core module with ports, delivered in phases.
 
 ```mermaid
 flowchart LR
-  subgraph clm["@open-mercato/clm"]
+  subgraph clm["CLM package"]
     CORE["core<br/>records, lifecycle, history"] --> PORTS["ports + registries"]
     PORTS --> BUILTIN["built-in adapters"]
   end
@@ -129,7 +141,7 @@ These bind the phase specs. Each is one sentence of decision and one of reason; 
 
 | # | Decision | Reason | Detailed in |
 |---|----------|--------|-------------|
-| ADR-1 | New workspace package `packages/clm`, MIT, registered in `apps/mercato` and the create-app template but disabled by default behind `OM_ENABLE_CLM`, like `marketing_automation`. | Keeps `@open-mercato/core` free of later editor dependencies; apps opt in. | Phase 1 |
+| ADR-1 | External package in its own repository, MIT, published to npm and installed with `yarn mercato module add` (D9); installing is the opt-in. It depends only on public Open Mercato contracts (Q-2). | Keeps `@open-mercato/core` free of later editor dependencies; release timing and support stay with the team that owns the module. | Phase 1 |
 | ADR-2 | The Contract Record is the contract's workspace for life; documents and versions live inside it. | One id, one history and one row in lists and profile views per contract. | Phase 1 |
 | ADR-3 | Contract State belongs to the record; Signature Status belongs to each document. | Signing is one event in the lifecycle, not its end. | Phase 2 |
 | ADR-4 | Contract Record Type is an entity with an immutable code, required on every record. | It is the anchor for later per-type fields, templates and process flows. | Phase 1 |
@@ -144,7 +156,7 @@ These are `BACKWARD_COMPATIBILITY.md` contract surfaces. They are fixed here so 
 
 | Surface | Value |
 |---------|-------|
-| Package, module id | `@open-mercato/clm`, `clm`. An exception to the plural module-name rule; needs maintainer sign-off. |
+| Package, module id | npm name open (Q-1), `clm`. The module id is an exception to the plural module-name rule; confirm with the Open Mercato maintainers. |
 | Table prefix | `clm_` |
 | Entity ids (phase 1) | `clm:contract_record`, `clm:contract_counterparty`, `clm:contract_record_type`, `clm:contract_document`, `clm:contract_document_version`, `clm:contract_legal_entity` (class `ContractLegalEntity`, table `clm_legal_entities`); `clm:contract_record_sequence` is generated but used by no route, index or search config |
 | Entity ids (phase 4) | `clm:contract_version_text` (class `ContractVersionText`, table `clm_version_texts`), `clm:contract_import_request` (table `clm_import_requests`); queue `clm-version-text`; attachments partition code `clmContracts` (STABLE, spec 4 E18) |
@@ -195,7 +207,7 @@ Phase 1 stores documents but does not yet mark a signed copy. Until phase 2, a u
 
 ## Spec Breakdown
 
-Every spec of the series, including those not written yet. File names marked "working" get their date when written. "OSS side" follows D3: MIT in this repository, a separate provider package whose licence is decided per package, or "per brief" for a spec whose side is decided in its own brief.
+Every spec of the series, including those not written yet. File names marked "working" get their date when written. "OSS side" follows D3: MIT in the CLM repository, a separate provider package whose licence is decided per package, or "per brief" for a spec whose side is decided in its own brief.
 
 | # | Spec (file name) | Status | Depends on | Scope | Ports and adapters | OSS side |
 |---|------------------|--------|------------|-------|--------------------|----------|
@@ -205,8 +217,8 @@ Every spec of the series, including those not written yet. File names marked "wo
 | 3 | `2026-12-08-clm-3-amendments-and-corrections.md` | planned, own PR | 2 | Amendments applied on their Effective Date, termination and extension, voiding, Data Correction, document correction, Copy Record, edit locks after signature. | none new | MIT |
 | 4 | `2026-12-08-clm-4-import-and-search.md` | planned, own PR | 1, 2, 3 (edit locks and version `origin` check) | Import as draft or signed, text extraction per version, search extended to version text and counterparty names. | P4 + `attachments` | MIT |
 | 5 | `{date}-clm-templates-and-editor.md` (working) | to write, own brief | 1, 2 | Templates per record type, TipTap editor with a contract UI, placeholders from CLM profiles, DOCX and PDF import and export, edit locking. Versions get `origin = 'generated'`. | P1 for generated versions | per brief |
-| 6 | `{date}-clm-docusign.md` (working) | to write, own brief | 2 | Send the Signature Package, envelope status, signed file back through the sign command. | P3 adapter in `packages/clm-docusign` | provider package |
-| 7 | `{date}-clm-external-document-stores.md` (working) | to write, own brief | 1 | Google Drive and SharePoint: link in place or copy in, access mapping, the immutable signed-copy rule. | P1 adapters in `packages/clm-gdrive`, `packages/clm-sharepoint` | provider packages |
+| 6 | `{date}-clm-docusign.md` (working) | to write, own brief | 2 | Send the Signature Package, envelope status, signed file back through the sign command. | P3 adapter in the `clm-docusign` package | provider package |
+| 7 | `{date}-clm-external-document-stores.md` (working) | to write, own brief | 1 | Google Drive and SharePoint: link in place or copy in, access mapping, the immutable signed-copy rule. | P1 adapters in the `clm-gdrive` and `clm-sharepoint` packages | provider packages |
 | 8 | `{date}-clm-approvals.md` (working) | to write, own brief | 2 | Independent, parallel approval flows on a record subject (record, document version, document, delegation, other), rounds on change of version or value, thresholds across currencies. | none new | per brief |
 | 9 | `{date}-clm-procurement.md` (working) | to write, own brief | 1, 2 | Purchase contracts (`direction` column), procurement role, record types per direction. | none new | per brief |
 | 10 | `{date}-clm-renewals-and-obligations.md` (working) | to write, own brief | 2, 3, 4 | Renewal reminders, auto-renewal in the date job as an `extension` amendment (ADR-5, phase 3), obligations proposed by AI from extracted text (phase 4) and confirmed by a person. | P4 for AI suggestions | per brief |
@@ -230,16 +242,17 @@ Classification per `BACKWARD_COMPATIBILITY.md`. Every item is new and additive; 
 |---|---|
 | Auto-discovery files, validators | New module `clm` (phase 1); later phases add files and optional fields |
 | Type definitions, function signatures | New exported port types per phase (P1, P2 in phase 1; P3 in phase 2; P4 in phase 4); no existing signature changes |
-| Import paths | New package `@open-mercato/clm` |
+| Import paths | None in Open Mercato: CLM is a separate package (D9) and adds no export to `@open-mercato/*` |
+| Distribution | New third-party npm package; the app opts in by installing it (D9). Core surfaces it relies on are Q-2 |
 | Event IDs (FROZEN) | New `clm.*` ids declared per phase; no existing id changes |
 | Widget injection spot IDs (FROZEN) | None used or added |
 | API route URLs | New `/api/clm/*` routes per phase |
 | Database schema (ADDITIVE-ONLY) | New `clm_*` tables in phase 1; columns and widened checks in phases 2 to 4 |
 | DI service names | New `clm` services per phase |
 | ACL feature IDs (FROZEN) | New `clm.*` features per the frozen table |
-| Module naming | `clm` is an exception to the plural module-name rule; needs maintainer sign-off |
+| Module naming | `clm` is an exception to the plural module-name rule; confirm with the Open Mercato maintainers |
 
-Upgrade notes: nothing for this spec; each phase's implementation PR adds its own fragment under `upgrade-notes/unreleased/` (see `UPGRADE_NOTES.md`) for ACL sync, seeds and behaviour changes.
+Upgrade notes: nothing for this spec; each phase's release adds its own upgrade notes to the CLM repository's changelog and README for ACL sync, seeds and behaviour changes. Whether an external package may also ship fragments to Open Mercato's `upgrade-notes/` or register upgrade actions is Q-2.
 
 ## Risks & Impact Review
 
@@ -272,7 +285,8 @@ Root `AGENTS.md`, `.ai/specs/AGENTS.md`, `packages/core/AGENTS.md` (Cross-Module
 |---|---|---|
 | No direct ORM relations between modules | Compliant | FK ids plus DI-resolved services through ports |
 | Tenant and organization scoping | Compliant | Required of every phase; detailed per phase |
-| Provider code outside core modules | Compliant | External adapters in `packages/clm-<provider>` |
+| Provider code outside core modules | Compliant | External adapters in separate `clm-<provider>` packages |
+| Third-party modules use only public contracts (`BACKWARD_COMPATIBILITY.md`) | Open | Core surfaces to confirm are Q-2 |
 | Global registries in publishable packages on `globalThis` | Compliant | ADR-8 |
 | Additive schema changes only | Compliant | ADR-7 |
 | Module names plural | Exception | `clm`, needs maintainer sign-off |
@@ -313,3 +327,7 @@ Ready for review once the module-id exception is accepted by a maintainer.
 
 ### 2026-12-15
 - Phase 4 review fixes: the frozen table lists the phase 4 entity ids `clm:contract_version_text` and `clm:contract_import_request`, the `clm-version-text` queue and the `clmContracts` partition code (spec 4 E17, E18).
+
+### 2026-12-22
+- Distribution changed from a workspace package in `open-mercato` to an external MIT package in its own repository (D9, ADR-1). Removed the `OM_ENABLE_CLM` flag and the `apps/mercato` and create-app template registration; provider adapters are separate `clm-<provider>` packages.
+- Added Open questions Q-1 to Q-4: package name and catalog listing, which core surfaces are public contracts for an external module, supported Open Mercato versions, and where the specs live. The phase specs mark the points that depend on them.
