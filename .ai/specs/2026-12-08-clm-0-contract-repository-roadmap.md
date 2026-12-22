@@ -35,14 +35,14 @@
 
 ## Open questions
 
-Raised by D9 and not answered. Nothing below is assumed in the phase specs; each blocks the work named in the last column.
+Raised by D9. Nothing open below is assumed in the phase specs; each blocks the work named in the last column. Status as of 2026-12-22.
 
-| # | Question | Owner | Blocks |
-|---|----------|-------|--------|
-| Q-1 | Under which npm name and scope is the package published (our own, or `@open-mercato/*`), and can it be listed in the module catalog as Community? | THEY.dev with Open Mercato maintainers | First publish; the install command in the README |
-| Q-2 | Which core surfaces may an external module treat as stable? CLM needs: the `attachments` access resolver, `protectedAttachmentTargets` and partition seeding (spec 1, P1), the partition `indexDocumentSections` setting (spec 4, E18), the shared search token lookup (specs 1 and 4), the `currencies` dictionary, the `nav.groupOrder` override, and upgrade actions (spec 4, E4). Each one that is not a documented contract needs a core PR before the phase that uses it. | Open Mercato maintainers | Phase 1 PR A (attachments, search, currencies, nav); phase 4 (partition guard, upgrade action) |
-| Q-3 | How does a third-party module declare the Open Mercato versions it supports, and how does a breaking core change reach its authors (deprecation window, upgrade notes)? | Open Mercato maintainers | The compatibility table in the package README; the release process |
-| Q-4 | Do these specs, the brief and the prototype stay in this repository only, or are they also offered upstream in `open-mercato/open-mercato` as a community proposal? | THEY.dev | Where later spec PRs open |
+| # | Question | Status | Owner | Blocks |
+|---|----------|--------|-------|--------|
+| Q-1 | Under which npm name and scope is the package published, and can it be listed in the module catalog as Community? | **Partly answered.** Listing as Community is confirmed. The name is open: the README convention is `@<scope>/mercato-<module>`, so `@<scope>/mercato-clm`; the scope (the answer was written `@.they-dev`) needs confirming. | THEY.dev | First publish; the install command in the README |
+| Q-2 | Which core surfaces may an external module treat as stable? | **Decided by THEY.dev on this evidence (checked in the code, not confirmed by maintainers).** Stable, documented in `BACKWARD_COMPATIBILITY.md`: `overrides.nav.groupOrder` (wired 2026-07-30), the `acl.ts`, `setup.ts`, `events.ts`, `search.ts` conventions, `SearchTokenProvider`. Exported but not listed there, so CLM pins a version range and a regression test covers each: `findEntityIdsBySearchTokens` (`@open-mercato/shared/lib/search/tokenLookup`), `resolveMoney` and the `currencies` dictionary. Used by four core modules but not listed in the BC contract: the `data/attachment-access.ts` convention (`attachmentAccessResolvers`, `protectedAttachmentTargets`; the generator is generic), the `attachments` partition settings including `indexDocumentSections`, and upgrade actions (`upgrades.ts`, ids prefixed with the module id). One question remains for the maintainers: please list these three in the BC contract or tell us which to avoid. | Open Mercato maintainers (the three unlisted surfaces) | Phase 1 PR A (attachments access resolver); phase 4 (partition guard, upgrade action) |
+| Q-3 | How does a third-party module declare the Open Mercato versions it supports, and how does a breaking core change reach its authors? | **Decided on the first-party standard; no third-party rule found in the docs.** `peerDependencies` on the `@open-mercato/*` packages CLM imports (as `cart` and `promotions` do) with a `^` range on the oldest tested minor; the catalog's nightly install in a fresh app shows the tested versions. Breaking core changes reach authors through the deprecation protocol (at least one minor with a bridge) and `upgrade-notes/`, so CLM follows the Open Mercato release notes and runs its integration tests against each new minor before widening the range. | THEY.dev | The compatibility table in the package README |
+| Q-4 | Do these specs, the brief and the prototype stay in this repository only, or are they also offered upstream in `open-mercato/open-mercato`? | Open. Proposal: this repository is the source of truth; the upstream pull request becomes a short pointer or is closed. | THEY.dev | Where later spec PRs open |
 
 ## Problem Statement
 
@@ -331,3 +331,4 @@ Ready for review once the module-id exception is accepted by a maintainer.
 ### 2026-12-22
 - Distribution changed from a workspace package in `open-mercato` to an external MIT package in its own repository (D9, ADR-1). Removed the `OM_ENABLE_CLM` flag and the `apps/mercato` and create-app template registration; provider adapters are separate `clm-<provider>` packages.
 - Added Open questions Q-1 to Q-4: package name and catalog listing, which core surfaces are public contracts for an external module, supported Open Mercato versions, and where the specs live. The phase specs mark the points that depend on them.
+- Answers: Community listing confirmed (Q-1); Q-2 decided from the code and the BC contract, with one question left for the maintainers on three unlisted surfaces; Q-3 decided as `peerDependencies` ranges plus the catalog's tested versions.
