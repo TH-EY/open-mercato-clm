@@ -12,7 +12,7 @@ Companies keep signed contracts scattered across mailboxes, shared drives, Share
 
 ## Agreed direction
 
-Build a Contract Lifecycle Management (CLM) module as an external module in its own repository (`TH-EY/open-mercato-clm`), MIT licensed, published to npm and installed into an Open Mercato app. Do not extend or fork the existing `documents` module. The module id is `clm` (the npm name is open, roadmap spec Q-1): a small core with four ports (document store, counterparty directory, signature, text extraction), each with one built-in adapter on what Open Mercato already has. This brief covers slice 1 only: a contract repository with a local counterparty directory, delivered as phases 1 to 4 of [`2026-12-08-clm-0-contract-repository-roadmap.md`](../2026-12-08-clm-0-contract-repository-roadmap.md).
+Build a Contract Lifecycle Management (CLM) module as an external module in its own repository (`TH-EY/open-mercato-clm`), MIT licensed, published to npm and installed into an Open Mercato app. Do not extend or fork the existing `documents` module. The module id is `clm`, the npm package `@they-dev/mercato-clm`: a small core with four ports (document store, counterparty directory, signature, text extraction), each with one built-in adapter on what Open Mercato already has. This brief covers slice 1 only: a contract repository with a local counterparty directory, delivered as phases 1 to 4 of [`2026-12-08-clm-0-contract-repository-roadmap.md`](../2026-12-08-clm-0-contract-repository-roadmap.md).
 
 Slice 1 delivers:
 
