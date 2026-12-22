@@ -289,7 +289,7 @@ Root `AGENTS.md`, `.ai/specs/AGENTS.md`, `packages/core/AGENTS.md` (Cross-Module
 | Third-party modules use only public contracts (`BACKWARD_COMPATIBILITY.md`) | Open | Core surfaces to confirm are Q-2 |
 | Global registries in publishable packages on `globalThis` | Compliant | ADR-8 |
 | Additive schema changes only | Compliant | ADR-7 |
-| Module names plural | Exception | `clm`, needs maintainer sign-off |
+| Module names plural | Exception | `clm`; a convention of Open Mercato's own modules, not enforced on an external package. Frozen on first release (see Frozen on first release), so THEY.dev accepts it here |
 | API contracts match UI/UX section | N/A | umbrella; no UI |
 | Risks cover all write operations | N/A | the umbrella owns no write; routed to the phase specs |
 | Cache strategy covers all read APIs | N/A | routed to the phase specs |
@@ -305,7 +305,7 @@ None besides the module-name exception.
 
 ### Verdict
 
-Ready for review once the module-id exception is accepted by a maintainer.
+Ready for review in this repository. Phase 1 PR A waits for the Q-2 answer on the three unlisted core surfaces.
 
 ## Changelog
 

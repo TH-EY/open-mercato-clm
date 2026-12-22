@@ -309,7 +309,7 @@ Each step leaves the app building with its tests passing. Each PR reports the SQ
 One spec, two implementation PRs, each with its own additive migration, to keep each review small. **PR A** (steps 1 to 8) ships records with archive, settings, P2, list search and profile management, with a migration for the five record and settings tables, and is already a usable module without files. **PR B** (steps 9 to 11) ships documents, P1 and the access resolver, with its own migration for `clm_documents` and `clm_document_versions`.
 
 **PR A**
-0. Gate: spec 0 Q-1 and Q-2 are answered for the surfaces this phase uses (attachments access resolver and partition, search tokens, currencies, navigation override); a surface that is not a public contract gets a core PR first.
+0. Gate: spec 0 Q-2 is answered for the surfaces this phase uses (attachments access resolver and partition, search tokens, currencies, navigation override); a surface that is not a public contract gets a core PR first.
 1. Scaffold the package repository with `create-mercato-module init clm` after the `documents` module as a pattern (build of `.ts` and `.tsx`, export map for generated page and widget paths); `index.ts`, `acl.ts`, `setup.ts`, `events.ts`; the package README with the install steps (Migration & Compatibility). Test: install into a fresh host app, `yarn generate`, `yarn build:app`, idempotent seed that never recreates a deleted type.
 2. Entities for records, counterparties, sequences, types and legal entities; validators; `encryption.ts`; migration. Test: validator units (identifier normalization, nullable profile reference and contact validation), screening validity constraint and the legal-entity default checks, the `MoneyColumns` round trip, generated entity ids match A3, `yarn db:generate` clean, a clm-local guard test for `updated_at` on `ContractRecord`, `ContractCounterparty`, `ContractRecordType`, `ContractLegalEntity`.
 3. P2 registry and local adapter, scoped read and selection checks, duplicate detection and screening rules. Test registry reuse, unavailable directory, UTC boundaries and missing grants.
@@ -409,9 +409,9 @@ Reviewed: root `AGENTS.md`, `packages/core/AGENTS.md`, `packages/core/src/module
 | i18n, DS tokens, dialog keys | Compliant (archive confirmation-free by decision; remove-document and delete-entity confirmations use Cmd/Ctrl+Enter and Escape) |
 | Integration tests ship with the feature | Compliant (TC-CLM-001 to 011, including the settings pages and profile access; `storageQuotaExceeded` unit-tested only, Risks) |
 | Template sync for app registration | Compliant (step 1) |
-| Module names plural | Exception: `clm`, needs maintainer sign-off (spec 0) |
+| Module names plural | Exception: `clm`, accepted for an external package (spec 0) |
 
-Verdict: ready for implementation once spec 0 is accepted and the module-id exception is signed off. Q-1 and Q-2 are answered; Q-3 (live edit lock) does not block phase 1, which ships the optimistic lock.
+Verdict: ready for implementation once spec 0 is accepted and PR A's gate (step 0, spec 0 Q-2) is cleared. This spec's Q-1 and Q-2 are answered; Q-3 (live edit lock) does not block phase 1, which ships the optimistic lock.
 
 ## Changelog
 
