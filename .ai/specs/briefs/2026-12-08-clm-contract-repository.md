@@ -65,7 +65,7 @@ Rejected: extending the `documents` module (another team's module whose stated n
 ## Affected areas (if known)
 
 - New CLM module and its entities, migrations, ACL features, backend pages and API routes.
-- `packages/core/src/modules/attachments`: file storage in a private partition with a `clm` access resolver, and the document-structure extraction (with OCR where configured) used for import and for the text of every version. Section indexing of contract files there stays off, so contract text never reaches global search.
+- `packages/core/src/modules/attachments`: file storage in a private partition with a `clm` access resolver, and the document-structure extraction (with OCR where configured) used for import and for the text of every version. A host-side exclusion for CLM-owned attachments is required before releasing text extraction. It prevents section indexing of contract files regardless of partition settings, including files stored before phase 4.
 - The CLM directory owns profile data. A profile may link optionally to one existing `customers` company, person and deal (ids only, validated when `customers` is enabled). No CRM module changes or injected tabs; contracts reference only the profile.
 - `currencies` for contract value.
 - Search: list search only, over hashed tokens of title, description, counterparty names and version text. The `search.ts` entries for version text and profile are policy-only, so there are no global results.

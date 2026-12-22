@@ -242,6 +242,8 @@ Each step leaves the app working with its tests passing; each PR reports the SQL
 6. Date job and registration, `stateSyncPending`. Test: worker unit tests with an injected clock (each due case, an archived due record moved too, a record closed, cancelled or deleted between selection and apply left untouched, idempotency, a failing record does not stop the batch, `auth: null` entry, schedule id through `z.uuid()`); TC-CLM-015.
 7. Workspace, dialogs, list and profile contracts panel extensions, i18n. Test: TC-CLM-018.
 
+Update `privacy.ts` and `data-exit.ts` for pending signatures, signed snapshots and source files. Keep signed evidence under the phase 1 controller-managed policy, allowlist the approved snapshot paths for tenant return, and verify scoped export and retention without changing the signed bytes.
+
 ### Integration tests (Playwright, `src/modules/clm/__integration__/` of the CLM repository, run against a host Open Mercato app with the package installed)
 
 Self-contained as in spec 1. Phase 2 owns TC-CLM-012 to TC-CLM-018. No API creates a record with `legacy_unreviewed = true`, and the backfill itself is covered by the migration unit test (step 1). A Playwright test that needs a flagged record creates the record through the API and sets the flag through a test-only DB setup helper declared in that test file (scoped by the record's id, tenant and organization), and removes the record in teardown.
@@ -335,3 +337,4 @@ Verdict: ready for implementation after spec 1.
 
 ### 2026-12-22
 - External package (spec 0 D9): package wording and the integration test location follow the CLM repository and a host app.
+- Add privacy and data-return coverage for pending signatures and signed evidence.
