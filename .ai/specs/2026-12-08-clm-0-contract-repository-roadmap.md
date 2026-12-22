@@ -1,7 +1,7 @@
 # CLM: Roadmap & Boundaries (spec 0)
 
 > **Status:** Draft, proposed. Each phase spec follows in its own PR once this spec is accepted.
-> **Package:** `@they-dev/mercato-clm` (external, MIT, installed from npm) · module id `clm` · repository `TH-EY/open-mercato-clm`
+> **Package:** `@they.dev/mercato-clm` (external, MIT, installed from npm) · module id `clm` · repository `TH-EY/open-mercato-clm`
 > **Brief:** [`briefs/2026-12-08-clm-contract-repository.md`](briefs/2026-12-08-clm-contract-repository.md). The brief's slice 1 is delivered as phases 1 to 4 below; its later slices map to Spec Breakdown rows 5, 6 and 8 to 11.
 > **Precedent:** [`2026-10-03-tax-providers-roadmap.md`](2026-10-03-tax-providers-roadmap.md) (an umbrella spec with ADRs, a provider registry and child specs).
 
@@ -39,7 +39,7 @@ Raised by D9. Nothing open below is assumed in the phase specs; each blocks the 
 
 | # | Question | Status | Owner | Blocks |
 |---|----------|--------|-------|--------|
-| Q-1 | Under which npm name and scope is the package published, and can it be listed in the module catalog as Community? | **Answered.** Listing as Community is confirmed. Package name `@they-dev/mercato-clm`, following the README convention `@<scope>/mercato-<module>`. | THEY.dev | Closed; the install command in the README uses this name |
+| Q-1 | Under which npm name and scope is the package published, and can it be listed in the module catalog as Community? | **Answered.** Listing as Community is confirmed. Package name `@they.dev/mercato-clm`, following the README convention `@<scope>/mercato-<module>`. | THEY.dev | Closed; the install command in the README uses this name |
 | Q-2 | Which core surfaces may an external module treat as stable? | **Decided by THEY.dev on this evidence (checked in the code, not confirmed by maintainers).** Stable, documented in `BACKWARD_COMPATIBILITY.md`: `overrides.nav.groupOrder` (wired 2026-07-30), the `acl.ts`, `setup.ts`, `events.ts`, `search.ts` conventions, `SearchTokenProvider`. Exported but not listed there, so CLM pins a version range and a regression test covers each: `findEntityIdsBySearchTokens` (`@open-mercato/shared/lib/search/tokenLookup`), `resolveMoney` and the `currencies` dictionary. Used by four core modules but not listed in the BC contract: the `data/attachment-access.ts` convention (`attachmentAccessResolvers`, `protectedAttachmentTargets`; the generator is generic), the `attachments` partition settings including `indexDocumentSections`, and upgrade actions (`upgrades.ts`, ids prefixed with the module id). One question remains for the maintainers: please list these three in the BC contract or tell us which to avoid. | Open Mercato maintainers (the three unlisted surfaces) | Phase 1 PR A (attachments access resolver); phase 4 (partition guard, upgrade action) |
 | Q-3 | How does a third-party module declare the Open Mercato versions it supports, and how does a breaking core change reach its authors? | **Decided on the first-party standard; no third-party rule found in the docs.** `peerDependencies` on the `@open-mercato/*` packages CLM imports (as `cart` and `promotions` do) with a `^` range on the oldest tested minor; the catalog's nightly install in a fresh app shows the tested versions. Breaking core changes reach authors through the deprecation protocol (at least one minor with a bridge) and `upgrade-notes/`, so CLM follows the Open Mercato release notes and runs its integration tests against each new minor before widening the range. | THEY.dev | The compatibility table in the package README |
 | Q-4 | Do these specs, the brief and the prototype stay in this repository only, or are they also offered upstream in `open-mercato/open-mercato`? | **Decided.** Only this repository (`TH-EY/open-mercato-clm`). Nothing goes to `open-mercato/open-mercato`: the upstream pull request with these specs was rejected. Later spec and implementation PRs open here. | THEY.dev | Closed |
@@ -156,7 +156,7 @@ These are `BACKWARD_COMPATIBILITY.md` contract surfaces. They are fixed here so 
 
 | Surface | Value |
 |---------|-------|
-| Package, module id | `@they-dev/mercato-clm`, `clm`. The module id is an exception to the plural module-name rule; confirm with the Open Mercato maintainers. |
+| Package, module id | `@they.dev/mercato-clm`, `clm`. The module id is an exception to the plural module-name rule; confirm with the Open Mercato maintainers. |
 | Table prefix | `clm_` |
 | Entity ids (phase 1) | `clm:contract_record`, `clm:contract_counterparty`, `clm:contract_record_type`, `clm:contract_document`, `clm:contract_document_version`, `clm:contract_legal_entity` (class `ContractLegalEntity`, table `clm_legal_entities`); `clm:contract_record_sequence` is generated but used by no route, index or search config |
 | Entity ids (phase 4) | `clm:contract_version_text` (class `ContractVersionText`, table `clm_version_texts`), `clm:contract_import_request` (table `clm_import_requests`); queue `clm-version-text`; attachments partition code `clmContracts` (STABLE, spec 4 E18) |
@@ -332,4 +332,4 @@ Ready for review in this repository. Phase 1 PR A waits for the Q-2 answer on th
 - Distribution changed from a workspace package in `open-mercato` to an external MIT package in its own repository (D9, ADR-1). Removed the `OM_ENABLE_CLM` flag and the `apps/mercato` and create-app template registration; provider adapters are separate `clm-<provider>` packages.
 - Added Open questions Q-1 to Q-4: package name and catalog listing, which core surfaces are public contracts for an external module, supported Open Mercato versions, and where the specs live. The phase specs mark the points that depend on them.
 - Answers: Community listing confirmed (Q-1); Q-2 decided from the code and the BC contract, with one question left for the maintainers on three unlisted surfaces; Q-3 decided as `peerDependencies` ranges plus the catalog's tested versions.
-- Q-1 closed: the package is `@they-dev/mercato-clm`. Q-4 closed: the specs, brief and prototype live only in this repository, because the upstream pull request was rejected. Q-2 keeps one question for the maintainers on three unlisted surfaces.
+- Q-1 closed: the package is `@they.dev/mercato-clm`. Q-4 closed: the specs, brief and prototype live only in this repository, because the upstream pull request was rejected. Q-2 keeps one question for the maintainers on three unlisted surfaces.
